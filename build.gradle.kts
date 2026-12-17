@@ -19,6 +19,11 @@ repositories {
     mavenCentral()
 }
 
+kotlin {
+    // CI and Docker build and run on JDK 21
+    jvmToolchain(21)
+}
+
 dependencies {
     implementation(libs.ktor.server.content.negotiation)
     implementation(libs.ktor.server.core)

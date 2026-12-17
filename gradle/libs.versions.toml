@@ -1,6 +1,6 @@
 [versions]
-kotlin = "2.2.0" #https://github.com/JetBrains/kotlin/releases
-ktor = "3.2.0" #https://ktor.io/docs/releases.html
+kotlin = "2.3.21" #https://github.com/JetBrains/kotlin/releases
+ktor = "3.6.2" #https://ktor.io/docs/releases.html
 logback = "1.5.18" #https://github.com/qos-ch/logback/releases
 exposed = "0.61.0" #https://github.com/JetBrains/Exposed/releases
 #h2 = "2.1.214"
@@ -40,7 +40,7 @@ ktor-server-swagger = { module = "io.ktor:ktor-server-swagger-jvm", version.ref 
 #ktor-server-default-headers = { module = "io.ktor:ktor-server-default-headers-jvm", version.ref = "ktor" }
 #ktor-server-host-common = { module = "io.ktor:ktor-server-host-common-jvm", version.ref = "ktor" }
 #ktor-server-tests = { module = "io.ktor:ktor-server-tests-jvm", version.ref = "ktor" }
-ktor-server-test-host = { module = "io.ktor:ktor-server-test-host", version = "2.2.4" }
+ktor-server-test-host = { module = "io.ktor:ktor-server-test-host", version.ref = "ktor" }
 
 # Logging
 logback = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
