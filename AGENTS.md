@@ -26,7 +26,9 @@ If an issue and the code disagree in a way that matters, ask before building.
 
 ## Tech stack
 
-- **Ktor 3.2** on Netty, Kotlin 2.2 (JVM), JDK 21. Versions live in `gradle/libs.versions.toml`; Gradle 8.12.
+- **Ktor 3.6** on Netty, Kotlin 2.3 (JVM), JDK 21. Versions live in `gradle/libs.versions.toml`; Gradle 9.7.1,
+  kept in step with KlantenStop's backend. `gradle/gradle-daemon-jvm.properties` and `jvmToolchain(21)` make
+  Gradle use (or download) a JDK 21 whatever your `JAVA_HOME` is, so no `org.gradle.java.home` pin is needed.
 - **Exposed** 0.61 (DSL, not the DAO framework) on **MySQL** in every environment, **SQLite** in tests.
 - **Flyway** for schema migrations, **Koin** for dependency injection, **kotlinx.serialization** for JSON.
 - **JWT** (auth0 java-jwt via `ktor-server-auth-jwt`) for access and refresh tokens, **jBCrypt** for passwords.
@@ -146,7 +148,7 @@ update the Postman collection, and the OpenAPI spec once it is filled in.
 ./gradlew run          # start on http://localhost:8080 (needs the environment variables below)
 ./gradlew test         # all tests, what CI runs
 ./gradlew detekt       # lint, what CI runs (maxIssues: 0)
-./gradlew build        # compile, test and package, what the Dockerfile runs
+./gradlew build        # compile, test and package (the Dockerfile runs it with -x test)
 ```
 
 - Run `./gradlew test` and `./gradlew detekt` before handing work over; CI
@@ -175,7 +177,7 @@ Never commit real values. `.env*` files are git-ignored.
 
 ## Deployment
 
-Jenkins builds the Docker image (multi-stage `Dockerfile`: Gradle build, then a Corretto 21 runtime) on the
+Jenkins builds the Docker image (multi-stage `Dockerfile`: a Gradle wrapper build on Temurin 21, then a Corretto 21 runtime) on the
 server and runs it with the environment's env file and a mounted `uploads/` volume.
 
 | Environment | URL | Trigger | Port |

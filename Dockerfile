@@ -1,21 +1,21 @@
 # Stage 1: Cache Gradle dependencies
-FROM gradle:8.5-jdk21 AS cache
+FROM eclipse-temurin:21-jdk AS cache
 RUN mkdir -p /home/gradle/cache_home
 ENV GRADLE_USER_HOME=/home/gradle/cache_home
-COPY build.gradle.* gradle.properties /home/gradle/app/
+COPY gradlew build.gradle.* settings.gradle.* gradle.properties /home/gradle/app/
 COPY gradle /home/gradle/app/gradle
 WORKDIR /home/gradle/app
-RUN gradle clean build -i --stacktrace
+# Use the wrapper so Docker builds with the same Gradle version as local and CI builds
+RUN ./gradlew dependencies --no-daemon
 
 # Stage 2: Build Application
-FROM gradle:8.5-jdk21 AS build
-COPY --from=cache /home/gradle/cache_home /home/gradle/.gradle
+FROM eclipse-temurin:21-jdk AS build
+COPY --from=cache /home/gradle/cache_home /root/.gradle
 WORKDIR /usr/src/app
-COPY --chown=gradle:gradle . /home/gradle/src
+COPY . /home/gradle/src
 WORKDIR /home/gradle/src
-# Build the fat JAR, Gradle also supports shadow
-# and boot JAR by default.
-RUN gradle build --no-daemon
+# Build the fat JAR without running tests (Jenkins already ran them before building this image)
+RUN ./gradlew build -x test --no-daemon
 
 # Stage 3: Create the Runtime Image
 FROM amazoncorretto:21 AS runtime

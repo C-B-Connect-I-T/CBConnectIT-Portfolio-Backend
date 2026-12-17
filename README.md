@@ -10,7 +10,7 @@ workflow.
 
 ## Requirements
 
-- JDK 21
+- A JDK (Gradle uses or downloads a JDK 21 for the build itself)
 - A MySQL database (any recent MySQL or MariaDB)
 
 ## Run it
