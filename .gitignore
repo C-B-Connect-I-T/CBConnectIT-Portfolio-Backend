@@ -40,3 +40,9 @@ out/
 .env*
 
 /uploads
+.kotlin
+
+# AI tooling: machine-specific config stays local. Shared Claude settings or skills (.claude/settings.json,
+# .claude/skills/) may be committed on purpose.
+.mcp.json
+.claude/settings.local.json
