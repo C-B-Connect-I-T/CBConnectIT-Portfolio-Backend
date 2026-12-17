@@ -39,3 +39,7 @@ _Avoid_: mandatory service banner
 **Alt Text**:
 Human-readable description of an image for accessibility and assistive technologies.
 _Avoid_: caption
+
+**Media File**:
+An uploaded file stored in `MediaFiles`, owned by one Testimonial, Service or Project, with a media type (`IMAGE` or `BANNER`) and Alt Text. An owner has at most one Media File per media type. A Testimonial's avatar is its `IMAGE`.
+_Avoid_: upload, attachment, image URL column
