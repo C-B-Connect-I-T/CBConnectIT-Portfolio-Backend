@@ -8,7 +8,7 @@ import kotlinx.serialization.Serializable
 data class TagDto(
     val id: String = "",
     val name: String = "",
-    val slug: String? = null,
+    val slug: String = "",
     @SerialName("created_at")
     override val createdAt: String = "",
     @SerialName("updated_at")

@@ -13,6 +13,7 @@ data class ServiceDto(
     @SerialName("banner_image")
     val bannerImage: CompactMediaFileDto? = null,
     val title: String = "",
+    val slug: String = "",
     @SerialName("short_description")
     val shortDescription: String? = null,
     val description: String = "",

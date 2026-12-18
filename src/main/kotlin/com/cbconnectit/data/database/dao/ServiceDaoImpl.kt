@@ -16,22 +16,35 @@ import com.cbconnectit.domain.models.service.CompactService
 import com.cbconnectit.domain.models.service.Service
 import com.cbconnectit.domain.models.service.ServiceAdminItem
 import com.cbconnectit.domain.models.service.groupedAndSorted
+import com.cbconnectit.utils.Slugs
 import org.jetbrains.exposed.sql.JoinType
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
 import org.jetbrains.exposed.sql.alias
 import org.jetbrains.exposed.sql.and
 import org.jetbrains.exposed.sql.deleteWhere
 import org.jetbrains.exposed.sql.insertAndGetId
+import org.jetbrains.exposed.sql.select
 import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.transactions.transaction
 import org.jetbrains.exposed.sql.update
 import java.time.LocalDateTime
 import java.util.*
 
+private const val SLUG_FALLBACK = "service"
+
+// `GET /services/overview` is the Admin Service View, so no Service may take that slug.
+private val RESERVED_SLUGS = setOf("overview")
+
 class ServiceDaoImpl : IServiceDao {
 
     override fun getServiceById(id: UUID): Service? =
         fetchServicesWithSubServices(id)
+
+    override fun getServiceBySlug(slug: String): Service? =
+        ServicesTable.select(ServicesTable.id)
+            .where { ServicesTable.slug eq slug }
+            .firstOrNull()
+            ?.let { fetchServicesWithSubServices(it[ServicesTable.id].value) }
 
     override fun getServices(): List<Service> =
         fetchServicesRecursive(null)
@@ -118,6 +131,9 @@ class ServiceDaoImpl : IServiceDao {
     override fun insertService(insertNewService: InsertNewService): Service? {
         val id = ServicesTable.insertAndGetId {
             it[title] = insertNewService.title
+            it[slug] = Slugs.generateUnique(insertNewService.title, SLUG_FALLBACK, RESERVED_SLUGS) { candidate ->
+                !ServicesTable.select(ServicesTable.id).where { ServicesTable.slug eq candidate }.empty()
+            }
             it[description] = insertNewService.description
             it[bannerDescription] = insertNewService.bannerDescription
             it[shortDescription] = insertNewService.shortDescription

@@ -9,6 +9,7 @@ import org.jetbrains.exposed.exceptions.ExposedSQLException
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import java.util.*
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -102,6 +103,35 @@ internal class TagDaoImplTest : BaseDaoTest() {
         assertThrows<ExposedSQLException> {
             dao.insertTag(validTag)
         }
+    }
+    // </editor-fold>
+
+    // <editor-fold desc="Tag slugs">
+    @Test
+    fun `insertTag generates the slug from the name`() = runTest(shouldSeedData = false) {
+        val tag = dao.insertTag(givenAValidInsertTag("Jetpack Compose"))
+
+        assertEquals("jetpack-compose", tag?.slug)
+    }
+
+    @Test
+    fun `insertTag with a name whose slug is taken adds a numeric suffix`() = runTest(shouldSeedData = false) {
+        val first = dao.insertTag(givenAValidInsertTag("C"))
+        val second = dao.insertTag(givenAValidInsertTag("C++"))
+        val third = dao.insertTag(givenAValidInsertTag("C#"))
+
+        assertEquals("c", first?.slug)
+        assertEquals("c-2", second?.slug)
+        assertEquals("c-3", third?.slug)
+    }
+
+    @Test
+    fun `updateTag keeps the slug when the name changes`() = runTest(shouldSeedData = false) {
+        val tagId = dao.insertTag(givenAValidInsertTag("Android"))?.id
+        val tag = dao.updateTag(tagId!!, givenAValidUpdateTag("Android TV"))
+
+        assertEquals("Android TV", tag?.name)
+        assertEquals("android", tag?.slug)
     }
     // </editor-fold>
 

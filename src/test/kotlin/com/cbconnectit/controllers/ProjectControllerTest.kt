@@ -92,22 +92,59 @@ class ProjectControllerTest : BaseControllerTest() {
     @Test
     fun `when requesting specific project by ID, we return valid projectDto`() {
         val createdProject = givenAProject()
-        coEvery { projectDao.getProjectById(any() as UUID) } returns createdProject
+        coEvery { projectDao.getProjectById(createdProject.id) } returns createdProject
 
         runBlocking {
-            val responseProject = controller.getProjectById(UUID.randomUUID())
+            val responseProject = controller.getProjectBySlugOrId(createdProject.id.toString())
             assertThat(responseProject.title).isEqualTo(createdProject.title)
+            assertThat(responseProject.slug).isEqualTo(createdProject.slug)
             assertNotNull(responseProject.createdAt)
             assertNotNull(responseProject.updatedAt)
+        }
+        coVerify(exactly = 0) { projectDao.getProjectBySlug(any()) }
+    }
+
+    @Test
+    fun `when requesting specific project by slug, we return valid projectDto without an id lookup`() {
+        val createdProject = givenAProject()
+        coEvery { projectDao.getProjectBySlug("first-project") } returns createdProject
+
+        runBlocking {
+            val responseProject = controller.getProjectBySlugOrId("first-project")
+            assertThat(responseProject.id).isEqualTo(createdProject.id.toString())
+        }
+        coVerify(exactly = 0) { projectDao.getProjectById(any()) }
+    }
+
+    @Test
+    fun `when requesting specific project by a UUID-like slug, we fall back to the slug lookup`() {
+        val createdProject = givenAProject()
+        val uuidLikeSlug = "1-2-3-4-5"
+        coEvery { projectDao.getProjectById(any()) } returns null
+        coEvery { projectDao.getProjectBySlug(uuidLikeSlug) } returns createdProject
+
+        runBlocking {
+            val responseProject = controller.getProjectBySlugOrId(uuidLikeSlug)
+            assertThat(responseProject.id).isEqualTo(createdProject.id.toString())
         }
     }
 
     @Test
     fun `when requesting specific project by ID where the ID does not exist, we throw exception`() {
-        coEvery { projectDao.getProjectById(any() as UUID) } throws ErrorNotFound
+        coEvery { projectDao.getProjectById(any() as UUID) } returns null
+        coEvery { projectDao.getProjectBySlug(any()) } returns null
 
         assertThrows<ErrorNotFound> {
-            runBlocking { controller.getProjectById(UUID.randomUUID()) }
+            runBlocking { controller.getProjectBySlugOrId(UUID.randomUUID().toString()) }
+        }
+    }
+
+    @Test
+    fun `when requesting specific project by slug that does not exist, we throw exception`() {
+        coEvery { projectDao.getProjectBySlug(any()) } returns null
+
+        assertThrows<ErrorNotFound> {
+            runBlocking { controller.getProjectBySlugOrId("unknown-project") }
         }
     }
     // </editor-fold>

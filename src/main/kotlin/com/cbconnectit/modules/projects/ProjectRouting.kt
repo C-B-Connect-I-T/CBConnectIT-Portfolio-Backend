@@ -9,6 +9,7 @@ import com.cbconnectit.utils.Parts
 import com.cbconnectit.utils.getFile
 import com.cbconnectit.utils.getPayload
 import com.cbconnectit.utils.getProjectId
+import com.cbconnectit.utils.getProjectIdentifier
 import com.cbconnectit.utils.receiveOrRespondWithError
 import com.cbconnectit.utils.sendOk
 import com.cbconnectit.utils.toParts
@@ -27,9 +28,10 @@ fun Route.projectRouting(json: Json, projectController: ProjectController) {
             call.respond(projects)
         }
 
-        get("/{${ParamConstants.PROJECT_ID_KEY}}") {
-            val projectIdentifier = call.getProjectId()
-            val project = projectController.getProjectById(projectIdentifier)
+        // Reads accept a Canonical Slug or an id; writes keep using the id.
+        get("/{${ParamConstants.PROJECT_IDENTIFIER_KEY}}") {
+            val projectIdentifier = call.getProjectIdentifier()
+            val project = projectController.getProjectBySlugOrId(projectIdentifier)
             call.respond(project)
         }
 

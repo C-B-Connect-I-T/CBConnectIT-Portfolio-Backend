@@ -9,6 +9,7 @@ import java.util.*
 interface IServiceDao {
 
     fun getServiceById(id: UUID): Service?
+    fun getServiceBySlug(slug: String): Service?
     fun getServices(): List<Service>
     fun getServicesOverview(): List<ServiceAdminItem>
     fun insertService(insertNewService: InsertNewService): Service?

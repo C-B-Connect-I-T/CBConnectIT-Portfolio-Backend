@@ -12,6 +12,7 @@ import com.cbconnectit.plugins.statuspages.ErrorFailedDelete
 import com.cbconnectit.plugins.statuspages.ErrorFailedUpdate
 import com.cbconnectit.plugins.statuspages.ErrorInvalidParameters
 import com.cbconnectit.plugins.statuspages.ErrorNotFound
+import com.cbconnectit.utils.findBySlugOrId
 import java.util.*
 
 class TagControllerImpl(
@@ -23,21 +24,7 @@ class TagControllerImpl(
     }
 
     override suspend fun getTagByIdentifier(tagIdentifier: String): TagDto = dbTransactionalQuery {
-
-        val tagUUID = try {
-            UUID.fromString(tagIdentifier)
-        } catch (e: IllegalArgumentException) {
-            e.printStackTrace()
-            null
-        }
-
-        val tag = if (tagUUID != null) {
-            tagDao.getTagById(tagUUID)
-        } else {
-            tagDao.getTagBySlug(tagIdentifier)
-        }
-
-        tag?.toDto() ?: throw ErrorNotFound
+        findBySlugOrId(tagIdentifier, tagDao::getTagById, tagDao::getTagBySlug)?.toDto() ?: throw ErrorNotFound
     }
 
     override suspend fun postTag(insertNewTag: InsertNewTag): TagDto = dbTransactionalQuery {
@@ -68,7 +55,6 @@ interface TagController {
     suspend fun getTags(query: String): List<TagDto>
     suspend fun getTagByIdentifier(tagIdentifier: String): TagDto
 
-    //    suspend fun getTagBySlug(slug: String): TagDto
     suspend fun postTag(insertNewTag: InsertNewTag): TagDto
     suspend fun updateTagById(tagId: UUID, updateTag: UpdateTag): TagDto
     suspend fun deleteTagById(tagId: UUID)

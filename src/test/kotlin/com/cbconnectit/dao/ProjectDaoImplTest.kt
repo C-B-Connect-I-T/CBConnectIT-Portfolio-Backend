@@ -17,6 +17,7 @@ import org.jetbrains.exposed.sql.insert
 import org.jetbrains.exposed.sql.insertIgnore
 import org.junit.jupiter.api.Test
 import java.util.*
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -53,6 +54,7 @@ internal class ProjectDaoImplTest : BaseDaoTest() {
             ProjectsTable.insert {
                 it[id] = data.id
                 it[title] = data.title
+                it[slug] = data.slug
                 it[description] = data.description
                 it[shortDescription] = data.shortDescription
                 it[createdAt] = data.createdAt
@@ -132,6 +134,54 @@ internal class ProjectDaoImplTest : BaseDaoTest() {
             it?.title == validProject.title &&
                     it.createdAt == it.updatedAt
         }
+    }
+    // </editor-fold>
+
+    // <editor-fold desc="Project slugs">
+    @Test
+    fun `insertProject generates the slug from the title`() = runTest {
+        val project = dao.insertProject(givenAValidInsertProject().copy(title = "Café Kotlin & Ktor", links = emptyList()))
+
+        assertEquals("cafe-kotlin-ktor", project?.slug)
+    }
+
+    @Test
+    fun `insertProject with a title whose slug is taken adds a numeric suffix`() = runTest {
+        // "First Project" is seeded, so its slug "first-project" is taken
+        val second = dao.insertProject(givenAValidInsertProject().copy(title = "First Project", links = emptyList()))
+        val third = dao.insertProject(givenAValidInsertProject().copy(title = "First  project!", links = emptyList()))
+
+        assertEquals("first-project-2", second?.slug)
+        assertEquals("first-project-3", third?.slug)
+    }
+
+    @Test
+    fun `insertProject with a title without usable characters falls back to 'project'`() = runTest {
+        val project = dao.insertProject(givenAValidInsertProject().copy(title = "+++", links = emptyList()))
+
+        assertEquals("project", project?.slug)
+    }
+
+    @Test
+    fun `getProjectBySlug where item exists, return correct Project`() = runTest {
+        val project = dao.getProjectBySlug("second-project")
+
+        assertEquals(UUID.fromString("00000000-0000-0000-0000-000000000002"), project?.id)
+        assertEquals("Second Project", project?.title)
+        assertThat(project?.tags).isNotEmpty
+    }
+
+    @Test
+    fun `getProjectBySlug where item does not exist, return 'null'`() = runTest {
+        assertNull(dao.getProjectBySlug("unknown-project"))
+    }
+
+    @Test
+    fun `updateProject keeps the slug when the title changes`() = runTest {
+        val project = dao.updateProject(UUID.fromString("00000000-0000-0000-0000-000000000001"), givenAValidUpdateProject().copy(links = emptyList()))
+
+        assertEquals(givenAValidUpdateProject().title, project?.title)
+        assertEquals("first-project", project?.slug)
     }
     // </editor-fold>
 

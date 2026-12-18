@@ -14,6 +14,7 @@ data class ProjectDto(
     @SerialName("banner_image")
     val bannerImage: CompactMediaFileDto? = null,
     val title: String = "",
+    val slug: String = "",
     @SerialName("short_description")
     val shortDescription: String = "",
     val description: String = "",

@@ -72,7 +72,8 @@ fun ApplicationCall.getProjectId(): UUID = getParameterUUID(ParamConstants.PROJE
 fun ApplicationCall.getMediaFileId(): UUID = getParameterUUID(ParamConstants.MEDIA_FILE_ID_KEY)
 
 fun ApplicationCall.getTagIdentifier(): String = parameters[ParamConstants.TAG_IDENTIFIER_KEY] ?: throw ErrorInvalidParameters
-// fun ApplicationCall.getProjectId(): UUID = getParameterUUID(ParamConstants.PROJECT_ID_KEY)
+fun ApplicationCall.getServiceIdentifier(): String = parameters[ParamConstants.SERVICE_IDENTIFIER_KEY] ?: throw ErrorInvalidParameters
+fun ApplicationCall.getProjectIdentifier(): String = parameters[ParamConstants.PROJECT_IDENTIFIER_KEY] ?: throw ErrorInvalidParameters
 
 private fun ApplicationCall.getParameterUUID(key: String): UUID =
     parameters[key]

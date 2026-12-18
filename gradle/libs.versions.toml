@@ -14,7 +14,6 @@ mockk = "1.14.5" #https://github.com/mockk/mockk/releases
 sqlite = "3.50.2.0" #https://github.com/xerial/sqlite-jdbc/releases
 jbcrypt = "0.4" # TODO--- Very old (last commit was from 2017), consider updating or replacing
 firebase = "9.5.0" #https://firebase.google.com/support/release-notes/admin/java
-slugify = "3.0.6" #https://github.com/slugify/slugify
 flyway = "11.5.0" #https://github.com/flyway/flyway/releases
 
 [plugins]
@@ -74,9 +73,6 @@ detekt-formatting = { module = "io.gitlab.arturbosch.detekt:detekt-formatting", 
 
 # Firebase
 firebase-admin = { module = "com.google.firebase:firebase-admin", version.ref = "firebase" }
-
-# Slugify
-slugify = { module = "com.github.slugify:slugify", version.ref = "slugify" }
 
 # Testing
 assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }

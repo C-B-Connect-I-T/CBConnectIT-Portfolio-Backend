@@ -26,6 +26,7 @@ import com.cbconnectit.services.MediaStorageService
 import com.cbconnectit.services.StorageResult
 import com.cbconnectit.utils.FileValidationUtils
 import com.cbconnectit.utils.Parts
+import com.cbconnectit.utils.findBySlugOrId
 import io.ktor.http.*
 import java.util.*
 
@@ -41,8 +42,8 @@ class ProjectControllerImpl(
         projectDao.getProjects().map { it.toDto() }
     }
 
-    override suspend fun getProjectById(projectId: UUID): ProjectDto = dbTransactionalQuery {
-        projectDao.getProjectById(projectId)?.toDto() ?: throw ErrorNotFound
+    override suspend fun getProjectBySlugOrId(identifier: String): ProjectDto = dbTransactionalQuery {
+        findBySlugOrId(identifier, projectDao::getProjectById, projectDao::getProjectBySlug)?.toDto() ?: throw ErrorNotFound
     }
 
     override suspend fun postProject(
@@ -246,7 +247,7 @@ class ProjectControllerImpl(
 
 interface ProjectController {
     suspend fun getProjects(): List<ProjectDto>
-    suspend fun getProjectById(projectId: UUID): ProjectDto
+    suspend fun getProjectBySlugOrId(identifier: String): ProjectDto
     suspend fun postProject(
         insertNewProject: InsertNewProject,
         imageFile: Parts.File,

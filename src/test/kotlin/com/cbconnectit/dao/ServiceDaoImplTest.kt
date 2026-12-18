@@ -14,6 +14,7 @@ import org.jetbrains.exposed.sql.insert
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import java.util.*
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -45,6 +46,7 @@ internal class ServiceDaoImplTest : BaseDaoTest() {
             ServicesTable.insert {
                 it[id] = serviceId
                 it[title] = service.title
+                it[slug] = service.slug
                 it[description] = service.description
                 it[tagId] = UUID.fromString("00000000-0000-0000-0000-000000000001")
                 it[parentServiceId] = parentId
@@ -106,6 +108,51 @@ internal class ServiceDaoImplTest : BaseDaoTest() {
         assertThrows<ExposedSQLException> {
             dao.insertService(validService)
         }
+    }
+    // </editor-fold>
+
+    // <editor-fold desc="Service slugs">
+    @Test
+    fun `insertService generates the slug from the title`() = runTest {
+        val service = dao.insertService(givenAValidInsertService().copy(title = "Mobile Development (Android/iOS)"))
+
+        assertEquals("mobile-development-android-ios", service?.slug)
+    }
+
+    @Test
+    fun `insertService with a title whose slug is taken adds a numeric suffix`() = runTest {
+        // "First Parent Service" is seeded; titles are unique, but "First parent service!" has the same slug
+        val service = dao.insertService(givenAValidInsertService().copy(title = "First parent service!"))
+
+        assertEquals("first-parent-service-2", service?.slug)
+    }
+
+    @Test
+    fun `insertService titled 'Overview' does not take the reserved slug`() = runTest {
+        val service = dao.insertService(givenAValidInsertService().copy(title = "Overview"))
+
+        assertEquals("service", service?.slug)
+    }
+
+    @Test
+    fun `getServiceBySlug where item exists, return correct Service with its Sub-Services`() = runTest {
+        val service = dao.getServiceBySlug("first-parent-service")
+
+        assertEquals(UUID.fromString("00000000-0000-0000-0000-000000000001"), service?.id)
+        assertThat(service?.subServices).isNotEmpty
+    }
+
+    @Test
+    fun `getServiceBySlug where item does not exist, return 'null'`() = runTest {
+        assertNull(dao.getServiceBySlug("unknown-service"))
+    }
+
+    @Test
+    fun `updateService keeps the slug when the title changes`() = runTest {
+        val service = dao.updateService(UUID.fromString("00000000-0000-0000-0000-000000000001"), givenAValidUpdateService())
+
+        assertEquals(givenAValidUpdateService().title, service?.title)
+        assertEquals("first-parent-service", service?.slug)
     }
     // </editor-fold>
 

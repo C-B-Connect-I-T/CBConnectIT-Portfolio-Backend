@@ -3,6 +3,7 @@ package com.cbconnectit.instrumentation
 import com.cbconnectit.data.dto.requests.project.InsertNewProject
 import com.cbconnectit.data.dto.requests.project.UpdateProject
 import com.cbconnectit.domain.models.project.Project
+import com.cbconnectit.utils.Slugs
 import java.util.*
 
 object ProjectInstrumentation {
@@ -37,6 +38,7 @@ object ProjectInstrumentation {
         title: String = "First Project"
     ) = Project(
         id = id,
-        title = title
+        title = title,
+        slug = Slugs.canonicalize(title, fallback = "project")
     )
 }
