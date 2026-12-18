@@ -18,7 +18,7 @@ admin users who manage it. The Kobweb frontend in the sibling repo `C-B-Connect-
   what order, then the issue itself.
 - [`CONTEXT.md`](CONTEXT.md): the domain glossary. Use its terms; avoid the synonyms it lists.
 - [`docs/adr/`](docs/adr/): ADR-0001 (Service and Project media in MediaFiles), ADR-0002 (admin Service overview
-  route). Flag it explicitly if a change contradicts one.
+  route), ADR-0003 (Canonical Slugs for Projects, Services and Tags). Flag it explicitly if a change contradicts one.
 - [`docs/postman/`](docs/postman/): a Postman collection of the API.
 - [`README.md`](README.md): what the project is and how to run it.
 
@@ -121,7 +121,8 @@ src/test/resources/       db/test-migration (the SQLite twins of the migrations)
 | `/api/v1/*` | `users` (incl. `me`, `me/password`), `tags`, `links`, `services` (incl. admin `overview`), `projects`, `job_positions`, `companies`, `testimonials`, `experiences`, `media-files` |
 | `/api/uploads/*` | Uploaded media files, served from `uploads/` |
 
-Reads are public; writes need authentication as described above. Public `GET /api/v1/services` returns the
+Reads are public; writes need authentication as described above. `GET /projects/{id}`, `/services/{id}` and
+`/tags/{id}` also accept the entity's Canonical Slug (ADR-0003); writes take the id. Public `GET /api/v1/services` returns the
 Service Tree; admins use `GET /api/v1/services/overview` for the flat Admin Service View (ADR-0002).
 
 **API docs:** `src/main/resources/openapi/documentation.yaml` is still the Ktor template stub and is not served;
@@ -261,4 +262,4 @@ See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
-Single-context repo: `CONTEXT.md` at the root and `docs/adr/` (ADR-0001, ADR-0002). See `docs/agents/domain.md`.
+Single-context repo: `CONTEXT.md` at the root and `docs/adr/` (ADR-0001 to ADR-0003). See `docs/agents/domain.md`.
