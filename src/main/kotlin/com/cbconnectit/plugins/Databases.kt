@@ -23,7 +23,7 @@ import com.cbconnectit.domain.models.service.Service
 import com.cbconnectit.domain.models.tag.Tag
 import com.cbconnectit.domain.models.testimonial.Testimonial
 import com.cbconnectit.services.seeders.AdminSeeder
-import com.github.slugify.Slugify
+import com.cbconnectit.utils.Slugs
 import io.ktor.server.application.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -92,7 +92,7 @@ private fun seedDatabase() {
         TagsTable.insertIgnore {
             it[id] = tag.id
             it[name] = tag.name
-            it[slug] = Slugify.builder().build().slugify(tag.name)
+            it[slug] = Slugs.canonicalize(tag.name, fallback = "tag")
         }
     }
 
@@ -404,6 +404,7 @@ private fun seedDatabase() {
             ServicesTable.insertIgnore {
                 it[id] = service.id
                 it[title] = service.title
+                it[slug] = Slugs.canonicalize(service.title, fallback = "service")
                 it[shortDescription] = service.shortDescription
                 it[description] = service.description
                 it[bannerDescription] = service.bannerDescription
@@ -537,6 +538,7 @@ private fun seedDatabase() {
         ProjectsTable.insertIgnore {
             it[id] = project.id
             it[title] = project.title
+            it[slug] = Slugs.canonicalize(project.title, fallback = "project")
             it[shortDescription] = project.shortDescription
             it[description] = project.description
         }

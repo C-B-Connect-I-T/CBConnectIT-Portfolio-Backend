@@ -4,6 +4,7 @@ import com.cbconnectit.data.dto.requests.service.InsertNewService
 import com.cbconnectit.data.dto.requests.service.ServiceAdminDto
 import com.cbconnectit.data.dto.requests.service.UpdateService
 import com.cbconnectit.domain.models.service.Service
+import com.cbconnectit.utils.Slugs
 import java.util.*
 
 object ServiceInstrumentation {
@@ -45,6 +46,7 @@ object ServiceInstrumentation {
     ) = Service(
         id = id,
         title = name,
+        slug = Slugs.canonicalize(name, fallback = "service"),
         description = "Parent description",
         subServices = if (subService != null) listOf(subService) else emptyList()
     )

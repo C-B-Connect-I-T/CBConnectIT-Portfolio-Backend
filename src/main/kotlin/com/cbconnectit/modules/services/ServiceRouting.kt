@@ -10,6 +10,7 @@ import com.cbconnectit.utils.Parts
 import com.cbconnectit.utils.getFile
 import com.cbconnectit.utils.getPayload
 import com.cbconnectit.utils.getServiceId
+import com.cbconnectit.utils.getServiceIdentifier
 import com.cbconnectit.utils.receiveOrRespondWithError
 import com.cbconnectit.utils.sendOk
 import com.cbconnectit.utils.toParts
@@ -28,9 +29,10 @@ fun Route.serviceRouting(json: Json, serviceController: ServiceController) {
             call.respond(services)
         }
 
-        get("/{${ParamConstants.SERVICE_ID_KEY}}") {
-            val serviceIdentifier = call.getServiceId()
-            val service = serviceController.getServiceById(serviceIdentifier)
+        // Reads accept a Canonical Slug or an id; writes keep using the id.
+        get("/{${ParamConstants.SERVICE_IDENTIFIER_KEY}}") {
+            val serviceIdentifier = call.getServiceIdentifier()
+            val service = serviceController.getServiceBySlugOrId(serviceIdentifier)
             call.respond(service)
         }
 

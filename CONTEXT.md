@@ -43,3 +43,7 @@ _Avoid_: caption
 **Media File**:
 An uploaded file stored in `MediaFiles`, owned by one Testimonial, Service or Project, with a media type (`IMAGE` or `BANNER`) and Alt Text. An owner has at most one Media File per media type. A Testimonial's avatar is its `IMAGE`.
 _Avoid_: upload, attachment, image URL column
+
+**Canonical Slug**:
+The stable, human-readable URL identifier of a Project, Service or Tag (its `slug`), generated once from the title (or Tag name) on create: lowercased, diacritics folded to ASCII, every other run of characters turned into one hyphen, at most 80 characters, with a numeric suffix (`-2`, `-3`, ...) only when the readable base is already taken by the same kind of entity. It never changes, not even when the title is renamed. Public reads (`GET /projects/{slugOrId}`, `GET /services/{slugOrId}`, `GET /tags/{slugOrId}`) accept either the slug or the id; writes take the id. The backend publishes slugs; the frontend owns the URLs built from them.
+_Avoid_: permalink, URL key, pretty id, regenerating the slug on rename

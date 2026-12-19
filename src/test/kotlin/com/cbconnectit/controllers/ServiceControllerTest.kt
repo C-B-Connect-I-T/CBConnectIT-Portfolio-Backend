@@ -121,23 +121,47 @@ class ServiceControllerTest : BaseControllerTest() {
     fun `when requesting specific service by ID, we return valid serviceDto`() {
         val createdService = givenAService()
 
-        coEvery { serviceDao.getServiceById(any() as UUID) } returns createdService
+        coEvery { serviceDao.getServiceById(createdService.id) } returns createdService
 
         runBlocking {
-            val responseService = controller.getServiceById(UUID.randomUUID())
+            val responseService = controller.getServiceBySlugOrId(createdService.id.toString())
 
             assertThat(responseService.title).isEqualTo(createdService.title)
+            assertThat(responseService.slug).isEqualTo(createdService.slug)
             assertNotNull(responseService.createdAt)
             assertNotNull(responseService.updatedAt)
         }
+        coVerify(exactly = 0) { serviceDao.getServiceBySlug(any()) }
+    }
+
+    @Test
+    fun `when requesting specific service by slug, we return valid serviceDto without an id lookup`() {
+        val createdService = givenAService()
+        coEvery { serviceDao.getServiceBySlug("parent-service") } returns createdService
+
+        runBlocking {
+            val responseService = controller.getServiceBySlugOrId("parent-service")
+            assertThat(responseService.id).isEqualTo(createdService.id.toString())
+        }
+        coVerify(exactly = 0) { serviceDao.getServiceById(any()) }
     }
 
     @Test
     fun `when requesting specific service by ID where the ID does not exist, we throw exception`() {
-        coEvery { serviceDao.getServiceById(any() as UUID) } throws ErrorNotFound
+        coEvery { serviceDao.getServiceById(any() as UUID) } returns null
+        coEvery { serviceDao.getServiceBySlug(any()) } returns null
 
         assertThrows<ErrorNotFound> {
-            runBlocking { controller.getServiceById(UUID.randomUUID()) }
+            runBlocking { controller.getServiceBySlugOrId(UUID.randomUUID().toString()) }
+        }
+    }
+
+    @Test
+    fun `when requesting specific service by slug that does not exist, we throw exception`() {
+        coEvery { serviceDao.getServiceBySlug(any()) } returns null
+
+        assertThrows<ErrorNotFound> {
+            runBlocking { controller.getServiceBySlugOrId("unknown-service") }
         }
     }
     // </editor-fold>

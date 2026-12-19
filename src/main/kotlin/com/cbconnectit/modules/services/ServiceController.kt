@@ -27,6 +27,7 @@ import com.cbconnectit.services.MediaStorageService
 import com.cbconnectit.services.StorageResult
 import com.cbconnectit.utils.FileValidationUtils
 import com.cbconnectit.utils.Parts
+import com.cbconnectit.utils.findBySlugOrId
 import java.util.*
 
 class ServiceControllerImpl(
@@ -44,8 +45,8 @@ class ServiceControllerImpl(
         serviceDao.getServicesOverview().map { it.toDto() }
     }
 
-    override suspend fun getServiceById(serviceId: UUID): ServiceDto = dbTransactionalQuery {
-        serviceDao.getServiceById(serviceId)?.toDto() ?: throw ErrorNotFound
+    override suspend fun getServiceBySlugOrId(identifier: String): ServiceDto = dbTransactionalQuery {
+        findBySlugOrId(identifier, serviceDao::getServiceById, serviceDao::getServiceBySlug)?.toDto() ?: throw ErrorNotFound
     }
 
     override suspend fun postService(
@@ -261,7 +262,7 @@ class ServiceControllerImpl(
 interface ServiceController {
     suspend fun getServices(): List<ServiceDto>
     suspend fun getServicesOverview(): List<ServiceAdminDto>
-    suspend fun getServiceById(serviceId: UUID): ServiceDto
+    suspend fun getServiceBySlugOrId(identifier: String): ServiceDto
     suspend fun postService(
         insertNewService: InsertNewService,
         imageFile: Parts.File,

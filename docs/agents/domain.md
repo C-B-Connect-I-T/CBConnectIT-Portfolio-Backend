@@ -21,7 +21,8 @@ Single-context repo. `CONTEXT.md` (services, projects, media) and `docs/adr/` ex
 ├── docs/
 │   ├── adr/
 │   │   ├── 0001-service-project-media-in-mediafiles.md
-│   │   └── 0002-admin-service-flat-list-separate-route.md
+│   │   ├── 0002-admin-service-flat-list-separate-route.md
+│   │   └── 0003-canonical-slugs-for-projects-services-and-tags.md
 │   ├── agents/
 │   └── postman/             ← Postman collection of the API
 └── src/

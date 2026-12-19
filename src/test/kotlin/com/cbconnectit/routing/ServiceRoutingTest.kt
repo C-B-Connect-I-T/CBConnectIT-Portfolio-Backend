@@ -76,7 +76,7 @@ class ServiceRoutingTest : BaseRoutingTest() {
         AuthenticationInstrumentation()
     ) {
         val serviceResponse = givenAService().toDto()
-        coEvery { serviceController.getServiceById(any()) } returns serviceResponse
+        coEvery { serviceController.getServiceBySlugOrId("a63a20c4-14dd-4e11-9e87-5ab361a51f65") } returns serviceResponse
 
         val response = doCall(HttpMethod.Get, "/services/a63a20c4-14dd-4e11-9e87-5ab361a51f65")
 
@@ -85,12 +85,40 @@ class ServiceRoutingTest : BaseRoutingTest() {
     }
 
     @Test
+    fun `when fetching a specific service that exists by slug, we return that service`() = withBaseTestApplication(
+        AuthenticationInstrumentation(ADMIN_AUTHENTICATE_KEY),
+        AuthenticationInstrumentation()
+    ) {
+        val serviceResponse = givenAService().toDto()
+        coEvery { serviceController.getServiceBySlugOrId("parent-service") } returns serviceResponse
+
+        val response = doCall(HttpMethod.Get, "/services/parent-service")
+
+        assertThat(response.status).isEqualTo(HttpStatusCode.OK)
+        assertThat(response.parseBody<ServiceDto>().slug).isEqualTo("parent-service")
+    }
+
+    @Test
+    fun `when fetching a specific service by slug that does not exists, we return error`() = withBaseTestApplication(
+        AuthenticationInstrumentation(ADMIN_AUTHENTICATE_KEY),
+        AuthenticationInstrumentation()
+    ) {
+        val exception = ErrorNotFound
+        coEvery { serviceController.getServiceBySlugOrId(any()) } throws exception
+
+        val response = doCall(HttpMethod.Get, "/services/unknown-service")
+
+        assertThat(response.status).isEqualTo(exception.statusCode)
+        assertThat(response.parseBody<ErrorResponse>()).isEqualTo(exception.toErrorResponse())
+    }
+
+    @Test
     fun `when fetching a specific service by id that does not exists, we return error`() = withBaseTestApplication(
         AuthenticationInstrumentation(ADMIN_AUTHENTICATE_KEY),
         AuthenticationInstrumentation()
     ) {
         val exception = ErrorNotFound
-        coEvery { serviceController.getServiceById(any()) } throws exception
+        coEvery { serviceController.getServiceBySlugOrId(any()) } throws exception
 
         val response = doCall(HttpMethod.Get, "/services/a63a20c4-14dd-4e11-9e87-5ab361a51f65")
 

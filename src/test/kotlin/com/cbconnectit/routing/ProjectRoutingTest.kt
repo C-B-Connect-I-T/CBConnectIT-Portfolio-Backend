@@ -69,7 +69,7 @@ class ProjectRoutingTest : BaseRoutingTest() {
         AuthenticationInstrumentation()
     ) {
         val projectResponse = givenAProject().toDto()
-        coEvery { projectController.getProjectById(any()) } returns projectResponse
+        coEvery { projectController.getProjectBySlugOrId("a63a20c4-14dd-4e11-9e87-5ab361a51f65") } returns projectResponse
 
         val response = doCall(HttpMethod.Get, "/projects/a63a20c4-14dd-4e11-9e87-5ab361a51f65")
 
@@ -78,11 +78,37 @@ class ProjectRoutingTest : BaseRoutingTest() {
     }
 
     @Test
+    fun `when fetching a specific project that exists by slug, we return that project`() = withBaseTestApplication(
+        AuthenticationInstrumentation()
+    ) {
+        val projectResponse = givenAProject().toDto()
+        coEvery { projectController.getProjectBySlugOrId("first-project") } returns projectResponse
+
+        val response = doCall(HttpMethod.Get, "/projects/first-project")
+
+        assertThat(response.status).isEqualTo(HttpStatusCode.OK)
+        assertThat(response.parseBody<ProjectDto>().slug).isEqualTo("first-project")
+    }
+
+    @Test
+    fun `when fetching a specific project by slug that does not exists, we return error`() = withBaseTestApplication(
+        AuthenticationInstrumentation()
+    ) {
+        val exception = ErrorNotFound
+        coEvery { projectController.getProjectBySlugOrId(any()) } throws exception
+
+        val response = doCall(HttpMethod.Get, "/projects/unknown-project")
+
+        assertThat(response.status).isEqualTo(exception.statusCode)
+        assertThat(response.parseBody<ErrorResponse>()).isEqualTo(exception.toErrorResponse())
+    }
+
+    @Test
     fun `when fetching a specific project by id that does not exists, we return error`() = withBaseTestApplication(
         AuthenticationInstrumentation()
     ) {
         val exception = ErrorNotFound
-        coEvery { projectController.getProjectById(any()) } throws exception
+        coEvery { projectController.getProjectBySlugOrId(any()) } throws exception
 
         val response = doCall(HttpMethod.Get, "/projects/a63a20c4-14dd-4e11-9e87-5ab361a51f65")
 

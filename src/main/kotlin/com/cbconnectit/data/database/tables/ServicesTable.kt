@@ -3,6 +3,7 @@ package com.cbconnectit.data.database.tables
 import com.cbconnectit.data.database.tables.Constants.bigTextSize
 import com.cbconnectit.data.database.tables.Constants.normalTextSize
 import com.cbconnectit.domain.models.service.Service
+import com.cbconnectit.utils.Slugs
 import org.jetbrains.exposed.dao.id.UUIDTable
 import org.jetbrains.exposed.sql.ReferenceOption
 import org.jetbrains.exposed.sql.ResultRow
@@ -11,6 +12,7 @@ import org.jetbrains.exposed.sql.javatime.datetime
 
 object ServicesTable : UUIDTable() {
     val title = varchar("title", normalTextSize).uniqueIndex()
+    val slug = varchar("slug", Slugs.MAX_LENGTH).uniqueIndex()
     val shortDescription = varchar("short_description", bigTextSize).nullable().default(null)
     val description = text("description")
     val bannerDescription = text("banner_description").nullable().default(null)
@@ -24,6 +26,7 @@ object ServicesTable : UUIDTable() {
 fun ResultRow.toService() = Service(
     id = this[ServicesTable.id].value,
     title = this[ServicesTable.title],
+    slug = this[ServicesTable.slug],
     shortDescription = this[ServicesTable.shortDescription],
     description = this[ServicesTable.description],
     bannerDescription = this[ServicesTable.bannerDescription],

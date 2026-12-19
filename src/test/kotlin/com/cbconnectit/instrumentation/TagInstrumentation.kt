@@ -3,7 +3,7 @@ package com.cbconnectit.instrumentation
 import com.cbconnectit.data.dto.requests.tag.InsertNewTag
 import com.cbconnectit.data.dto.requests.tag.UpdateTag
 import com.cbconnectit.domain.models.tag.Tag
-import com.github.slugify.Slugify
+import com.cbconnectit.utils.Slugs
 import java.time.LocalDateTime
 import java.util.*
 
@@ -27,7 +27,7 @@ object TagInstrumentation {
     ) = Tag(
         id,
         name,
-        Slugify.builder().build().slugify(name),
+        Slugs.canonicalize(name, fallback = "tag"),
         LocalDateTime.now(),
         LocalDateTime.now()
     )

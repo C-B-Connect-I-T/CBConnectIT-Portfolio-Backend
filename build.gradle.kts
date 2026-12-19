@@ -57,8 +57,6 @@ dependencies {
     implementation(libs.koin.ktor)
 //    implementation(libs.koin.logger.slf4j)
 
-    implementation(libs.slugify)
-
     testImplementation(libs.sqlite)
     testImplementation(libs.koin.test)
     testImplementation(libs.ktor.server.test.host)

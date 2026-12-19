@@ -17,6 +17,7 @@ import com.cbconnectit.domain.models.mediafile.MediaFile
 import com.cbconnectit.domain.models.mediafile.MediaType
 import com.cbconnectit.domain.models.mediafile.OwnerType
 import com.cbconnectit.domain.models.project.Project
+import com.cbconnectit.utils.Slugs
 import org.jetbrains.exposed.sql.SortOrder
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.notInList
@@ -24,10 +25,13 @@ import org.jetbrains.exposed.sql.and
 import org.jetbrains.exposed.sql.deleteWhere
 import org.jetbrains.exposed.sql.insertAndGetId
 import org.jetbrains.exposed.sql.insertIgnore
+import org.jetbrains.exposed.sql.select
 import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.update
 import java.time.LocalDateTime
 import java.util.*
+
+private const val SLUG_FALLBACK = "project"
 
 class ProjectDaoImpl : IProjectDao {
     override fun getProjectById(id: UUID): Project? {
@@ -56,6 +60,12 @@ class ProjectDaoImpl : IProjectDao {
             bannerImage = mediaFiles[id]?.firstOrNull { it.mediaType == MediaType.BANNER }
         )
     }
+
+    override fun getProjectBySlug(slug: String): Project? =
+        ProjectsTable.select(ProjectsTable.id)
+            .where { ProjectsTable.slug eq slug }
+            .firstOrNull()
+            ?.let { getProjectById(it[ProjectsTable.id].value) }
 
     override fun getProjects(): List<Project> {
         val results = ProjectsTable
@@ -105,6 +115,9 @@ class ProjectDaoImpl : IProjectDao {
     override fun insertProject(insertNewProject: InsertNewProject): Project? {
         val id = ProjectsTable.insertAndGetId { body ->
             body[title] = insertNewProject.title
+            body[slug] = Slugs.generateUnique(insertNewProject.title, fallback = SLUG_FALLBACK) { candidate ->
+                !ProjectsTable.select(ProjectsTable.id).where { ProjectsTable.slug eq candidate }.empty()
+            }
             body[shortDescription] = insertNewProject.shortDescription
             body[description] = insertNewProject.description
         }.value

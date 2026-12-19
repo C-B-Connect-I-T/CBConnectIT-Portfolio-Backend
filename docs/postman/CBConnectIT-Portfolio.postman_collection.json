@@ -107,10 +107,11 @@
           }
         },
         {
-          "name": "Get service by id",
+          "name": "Get service by id or slug",
           "request": {
             "method": "GET",
             "header": [],
+            "description": "`{{serviceId}}` may be the service's id or its Canonical Slug (the `slug` field of the response, e.g. `/api/v1/services/my-service`). Unknown ids and slugs both answer 404 `not_found`. Updates and deletes still take the id.",
             "url": {
               "raw": "{{baseUrl}}/api/v1/services/{{serviceId}}",
               "host": [
@@ -347,10 +348,11 @@
           }
         },
         {
-          "name": "Get project by id",
+          "name": "Get project by id or slug",
           "request": {
             "method": "GET",
             "header": [],
+            "description": "`{{projectId}}` may be the project's id or its Canonical Slug (the `slug` field of the response, e.g. `/api/v1/projects/my-project`). Unknown ids and slugs both answer 404 `not_found`. Updates and deletes still take the id.",
             "url": {
               "raw": "{{baseUrl}}/api/v1/projects/{{projectId}}",
               "host": [
