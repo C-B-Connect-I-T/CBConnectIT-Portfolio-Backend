@@ -26,6 +26,16 @@
       "key": "projectId",
       "value": "00000000-0000-0000-0000-000000000001",
       "type": "string"
+    },
+    {
+      "key": "projectSlug",
+      "value": "first-project",
+      "type": "string"
+    },
+    {
+      "key": "serviceSlug",
+      "value": "first-service",
+      "type": "string"
     }
   ],
   "item": [
@@ -537,6 +547,104 @@
                 "{{projectId}}"
               ]
             }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sitemaps and Crawler Pages",
+      "description": "Served from the site root, not under /api. On the real hosts nginx proxies the two sitemaps to the backend and sends crawler user agents on /projects/{slug} and /services/{slug} to /seo/... (Backend #67).",
+      "item": [
+        {
+          "name": "Projects sitemap",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "User-Agent",
+                "value": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sitemap-projects.xml",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sitemap-projects.xml"
+              ]
+            },
+            "description": "Sitemap XML of every project's /projects/{slug} URL with its lastmod date."
+          }
+        },
+        {
+          "name": "Services sitemap",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "User-Agent",
+                "value": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sitemap-services.xml",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sitemap-services.xml"
+              ]
+            },
+            "description": "Sitemap XML of every top-level service's /services/{slug} URL; lastmod includes its sub-services."
+          }
+        },
+        {
+          "name": "Project Crawler Page",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "User-Agent",
+                "value": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/seo/projects/{{projectSlug}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "seo",
+                "projects",
+                "{{projectSlug}}"
+              ]
+            },
+            "description": "Server-rendered HTML of a project for crawlers; 404 for an unknown slug."
+          }
+        },
+        {
+          "name": "Service Crawler Page",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "User-Agent",
+                "value": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/seo/services/{{serviceSlug}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "seo",
+                "services",
+                "{{serviceSlug}}"
+              ]
+            },
+            "description": "Server-rendered HTML of a top-level service for crawlers; 404 for an unknown slug or a sub-service."
           }
         }
       ]

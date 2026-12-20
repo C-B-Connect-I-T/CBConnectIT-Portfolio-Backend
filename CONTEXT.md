@@ -47,3 +47,11 @@ _Avoid_: upload, attachment, image URL column
 **Canonical Slug**:
 The stable, human-readable URL identifier of a Project, Service or Tag (its `slug`), generated once from the title (or Tag name) on create: lowercased, diacritics folded to ASCII, every other run of characters turned into one hyphen, at most 80 characters, with a numeric suffix (`-2`, `-3`, ...) only when the readable base is already taken by the same kind of entity. It never changes, not even when the title is renamed. Public reads (`GET /projects/{slugOrId}`, `GET /services/{slugOrId}`, `GET /tags/{slugOrId}`) accept either the slug or the id; writes take the id. The backend publishes slugs; the frontend owns the URLs built from them.
 _Avoid_: permalink, URL key, pretty id, regenerating the slug on rename
+
+**Crawler Page**:
+A minimal, script-free HTML page the backend renders for one Project or top-level Service at `/seo/projects/{slug}` or `/seo/services/{slug}`, with the head tags crawlers and link previews read (title, description, canonical, Open Graph, Twitter, JSON-LD) and the visible content. It exists because the Kobweb export cannot prerender dynamic routes; nginx sends crawler user agents on the frontend's `/projects/{slug}` and `/services/{slug}` to it, so its canonical URL is always the frontend URL. Looked up by Canonical Slug only; an unknown slug or a Sub-Service gives a `noindex` 404.
+_Avoid_: SEO page, prerender, static snapshot
+
+**Entity Sitemap**:
+One of the two sitemaps the backend serves from the site root, `/sitemap-projects.xml` and `/sitemap-services.xml`, listing the frontend URL and `lastmod` date of every Project and every top-level Service (a Service's date includes its Sub-Services). The frontend's sitemap index lists them next to its own static sitemap.
+_Avoid_: dynamic sitemap, backend sitemap
