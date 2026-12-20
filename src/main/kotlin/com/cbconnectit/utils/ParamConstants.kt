@@ -14,6 +14,7 @@ object ParamConstants {
     const val TESTIMONIAL_ID_KEY = "testimonial_id"
     const val EXPERIENCE_ID_KEY = "experience_id"
     const val MEDIA_FILE_ID_KEY = "media_file_id"
+    const val SLUG_KEY = "slug"
 
     const val LIMIT_KEY = "limit"
 

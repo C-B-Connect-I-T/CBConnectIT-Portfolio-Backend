@@ -45,7 +45,7 @@ src/main/kotlin/com/cbconnectit/
                           Serialization, StatusPages (ApiException types), Security (JWT strategies), Routing
   modules/<feature>/      <Feature>Controller.kt (interface + Impl) and <Feature>Routing.kt per feature:
                           auth, users, tags, links, services, projects, jobPositions, companies,
-                          testimonials, experiences, mediafile
+                          testimonials, experiences, mediafile, plus sitemap and seo (no DAO of their own)
   data/database/tables/   Exposed table objects (and Constants: text sizes, trusted web origins, header names)
   data/database/dao/      <Feature>DaoImpl implementing domain/interfaces/I<Feature>Dao
   data/dto/requests|responses/  Insert*/Update*/*Dto request and response classes
@@ -53,7 +53,8 @@ src/main/kotlin/com/cbconnectit/
   domain/interfaces/      DAO interfaces
   services/               MediaStorageService (local uploads/), seeders/AdminSeeder
   utils/                  Call extensions (auth user, id params), MultiPartUtils, TableExtensions,
-                          FileValidationUtils, PasswordManager, ParamConstants
+                          FileValidationUtils, PasswordManager, ParamConstants, Slugs, Markup (escaping),
+                          SiteUrls (public frontend URLs from CLIENT_URL)
 src/main/resources/       db/migration (MySQL, Flyway), openapi/documentation.yaml, logback.xml
 src/test/kotlin/.../      auth/, controllers/ (MockK), dao/ (SQLite), routing/ (test host), instrumentation/
                           (test fixtures per entity)
@@ -120,6 +121,14 @@ src/test/resources/       db/test-migration (the SQLite twins of the migrations)
 | `/api/oauth/*` | `token`, `refresh`, `status`, `logout` |
 | `/api/v1/*` | `users` (incl. `me`, `me/password`), `tags`, `links`, `services` (incl. admin `overview`), `projects`, `job_positions`, `companies`, `testimonials`, `experiences`, `media-files` |
 | `/api/uploads/*` | Uploaded media files, served from `uploads/` |
+| `/sitemap-projects.xml`, `/sitemap-services.xml` | Sitemaps of the frontend's `/projects/{slug}` and `/services/{slug}` URLs (top-level Services only), at the root because a sitemap may only list URLs at or below its own path |
+| `/seo/projects/{slug}`, `/seo/services/{slug}` | Crawler Pages: server-rendered HTML for crawlers, 404 for an unknown slug or a Sub-Service |
+
+The sitemaps and Crawler Pages are not under `/api`: on the real hosts nginx proxies the two sitemap paths to the
+backend and sends crawler user agents on `/projects/{slug}` and `/services/{slug}` to `/seo/...`; everyone else
+gets the frontend. That routing lives in the `DigitalOcean-Docker-stuff` repo
+(`infrastructure/nginx/conf.d/cb-connect-it.conf`) and is copied to the droplet by hand. Both build their URLs
+from `CLIENT_URL`, so a change to the frontend's URL model needs a change here too.
 
 Reads are public; writes need authentication as described above. `GET /projects/{id}`, `/services/{id}` and
 `/tags/{id}` also accept the entity's Canonical Slug (ADR-0003); writes take the id. Public `GET /api/v1/services` returns the
@@ -172,7 +181,7 @@ passes an env file per environment.
 | `DATABASE_USERNAME`, `DATABASE_PASSWORD` | Database credentials |
 | `JWT_SECRET` | Signs access and refresh tokens |
 | `ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD` | The admin user `AdminSeeder` creates on startup when missing |
-| `CLIENT_URL` | Public site URL; used to build media file URLs |
+| `CLIENT_URL` | Public site URL, for example `https://cb-connect-it.com`; used to build media file URLs and the URLs in sitemaps and Crawler Pages |
 
 Never commit real values. `.env*` files are git-ignored.
 

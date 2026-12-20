@@ -39,8 +39,12 @@ import com.cbconnectit.modules.mediafile.MediaFileController
 import com.cbconnectit.modules.mediafile.MediaFileControllerImpl
 import com.cbconnectit.modules.projects.ProjectController
 import com.cbconnectit.modules.projects.ProjectControllerImpl
+import com.cbconnectit.modules.seo.SeoController
+import com.cbconnectit.modules.seo.SeoControllerImpl
 import com.cbconnectit.modules.services.ServiceController
 import com.cbconnectit.modules.services.ServiceControllerImpl
+import com.cbconnectit.modules.sitemap.SitemapController
+import com.cbconnectit.modules.sitemap.SitemapControllerImpl
 import com.cbconnectit.modules.tags.TagController
 import com.cbconnectit.modules.tags.TagControllerImpl
 import com.cbconnectit.modules.testimonials.TestimonialController
@@ -103,6 +107,8 @@ fun controllerModule() = module {
     singleOf(::TestimonialControllerImpl) { bind<TestimonialController>() }
     singleOf(::ExperienceControllerImpl) { bind<ExperienceController>() }
     singleOf(::MediaFileControllerImpl) { bind<MediaFileController>() }
+    singleOf(::SitemapControllerImpl) { bind<SitemapController>() }
+    singleOf(::SeoControllerImpl) { bind<SeoController>() }
 }
 
 fun daoModule() = module {
