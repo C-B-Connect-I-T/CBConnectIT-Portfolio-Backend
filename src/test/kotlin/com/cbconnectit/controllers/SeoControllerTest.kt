@@ -103,6 +103,21 @@ class SeoControllerTest : BaseControllerTest() {
     }
 
     @Test
+    fun `a project page turns stored br tags into line breaks and still escapes other HTML`() {
+        every { projectDao.getProjectBySlug("time-tracker") } returns givenATimeTracker().copy(
+            shortDescription = "Track<br>your hours.",
+            description = "First.<br><br>Second,<br/>on two lines. <img src=x onerror=alert(1)>"
+        )
+
+        val html = runBlocking { controller.getProjectPage("time-tracker") }.html
+
+        assertTrue(html.contains("<p>Track<br>your hours.</p>"))
+        assertTrue(html.contains("<p>First.</p><p>Second,<br>on two lines. &lt;img src=x onerror=alert(1)&gt;</p>"))
+        assertTrue(html.contains("<meta name=\"description\" content=\"Track your hours.\">"))
+        assertFalse(html.contains("&lt;br"))
+    }
+
+    @Test
     fun `an unknown project slug gives a noindex not-found page`() {
         every { projectDao.getProjectBySlug("missing") } returns null
 
@@ -143,6 +158,39 @@ class SeoControllerTest : BaseControllerTest() {
         assertTrue(html.contains("<h1>App Development</h1>"))
         assertTrue(html.contains("<section><h2>Kotlin Multiplatform</h2><p>One codebase.</p></section>"))
         assertEquals(listOf("Service", "BreadcrumbList"), html.jsonLdBlocks().map { it.string("@type") })
+    }
+
+    @Test
+    fun `a service page turns stored br tags into line breaks in every text`() {
+        val subService = givenAService(name = "Kotlin Multiplatform")
+            .copy(shortDescription = "Sub<br>short.", description = "Sub one.<br><br>Sub two.", extraInfo = "Sub<br>extra.")
+        every { serviceDao.getServices() } returns listOf(
+            givenAService(name = "App Development", subService = subService).copy(
+                shortDescription = "Short<br>text.",
+                bannerDescription = "Banner.<br><br>More.",
+                description = "One.<BR /><BR />Two.",
+                extraInfo = "Extra<br>info."
+            )
+        )
+
+        val html = runBlocking { controller.getServicePage("app-development") }.html
+
+        assertTrue(html.contains("<p>Short<br>text.</p>"))
+        assertTrue(html.contains("<p>Banner.</p><p>More.</p><p>One.</p><p>Two.</p><p>Extra<br>info.</p>"))
+        assertTrue(html.contains("<p>Sub<br>short.</p><p>Sub one.</p><p>Sub two.</p><p>Sub<br>extra.</p>"))
+        assertFalse(html.contains("&lt;br", ignoreCase = true))
+    }
+
+    @Test
+    fun `a service page shows only the text of HTML links and escapes what is inside them`() {
+        every { serviceDao.getServices() } returns listOf(
+            givenAService(name = "App Development")
+                .copy(description = "Built on <a href=\"https://a.com\">Compose</a> and <a href=\"x\"><script>alert(1)</script></a>.")
+        )
+
+        val html = runBlocking { controller.getServicePage("app-development") }.html
+
+        assertTrue(html.contains("<p>Built on Compose and &lt;script&gt;alert(1)&lt;/script&gt;.</p>"))
     }
 
     @Test

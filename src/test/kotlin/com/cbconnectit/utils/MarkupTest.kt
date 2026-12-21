@@ -39,6 +39,13 @@ internal class MarkupTest {
     }
 
     @Test
+    fun `markdownToPlainText reduces HTML links to their text`() {
+        val html = "On <a href=\"https://a.com#b\">Compose HTML</a> and <A HREF='https://b.com' target=_blank>Next.js</A>, <abbr>c</abbr>"
+
+        assertEquals("On Compose HTML and Next.js, <abbr>c</abbr>", Markup.markdownToPlainText(html))
+    }
+
+    @Test
     fun `markdownToPlainText keeps single underscores and asterisks inside words`() {
         assertEquals("snake_case and 2*3", Markup.markdownToPlainText("snake_case and 2*3"))
     }
@@ -49,12 +56,36 @@ internal class MarkupTest {
 
         assertEquals(listOf("First line\nstill first", "Second"), Markup.markdownParagraphs(markdown))
     }
+
+    @Test
+    fun `markdownParagraphs reads a double br in any spelling as a paragraph break`() {
+        listOf("<br><br>", "<br/><br/>", "<br /><br />", "<BR><Br />", "<br>\n<br>", "\r\n<br>\r\n<br>\r\n", "<br> <br>").forEach { breaks ->
+            assertEquals(listOf("First", "Second"), Markup.markdownParagraphs("First${breaks}Second"), "for $breaks")
+        }
+    }
+
+    @Test
+    fun `markdownParagraphs reads a single br as a line break, also next to a newline`() {
+        listOf("<br>", "<br/>", "<BR />", "<br>\n", "<br>\r\n", "\n<br>").forEach { lineBreak ->
+            assertEquals(listOf("First\nSecond"), Markup.markdownParagraphs("First${lineBreak}Second"), "for $lineBreak")
+        }
+    }
+
+    @Test
+    fun `markdownParagraphs keeps other HTML as text`() {
+        assertEquals(listOf("<b>a</b> <brand> <br onclick=x>"), Markup.markdownParagraphs("<b>a</b> <brand> <br onclick=x>"))
+    }
     // </editor-fold>
 
     // <editor-fold desc="summarize">
     @Test
     fun `summarize keeps short text as one line`() {
         assertEquals("An app for tracking time.", Markup.summarize("An app\nfor   tracking **time**.", 160))
+    }
+
+    @Test
+    fun `summarize turns a br into a space`() {
+        assertEquals("One. Two. Three.", Markup.summarize("One.<br><br>Two.<br />Three.", 160))
     }
 
     @Test
