@@ -49,7 +49,7 @@ class SeoPages(private val siteUrls: SiteUrls) {
             append(breadcrumbNav("Projects", siteUrls.projects))
             append("<main><article>")
             append("<h1>${escapeHtml(project.title)}</h1>")
-            project.shortDescription.takeIf { it.isNotBlank() }?.let { append("<p>${escapeHtml(it.trim())}</p>") }
+            append(paragraphsHtml(project.shortDescription))
             append(imageHtml(heroImage, project.title))
             append(paragraphsHtml(project.description))
             if (project.tags.isNotEmpty()) {
@@ -97,7 +97,7 @@ class SeoPages(private val siteUrls: SiteUrls) {
             append(breadcrumbNav("Services", siteUrls.services))
             append("<main><article>")
             append("<h1>${escapeHtml(service.title)}</h1>")
-            service.shortDescription?.takeIf { it.isNotBlank() }?.let { append("<p>${escapeHtml(it.trim())}</p>") }
+            service.shortDescription?.let { append(paragraphsHtml(it)) }
             append(imageHtml(heroImage, service.title))
             service.bannerDescription?.let { append(paragraphsHtml(it)) }
             append(paragraphsHtml(service.description))
@@ -204,7 +204,7 @@ class SeoPages(private val siteUrls: SiteUrls) {
         val level = headingLevel.coerceAtMost(MAX_HEADING_LEVEL)
         append("<section>")
         append("<h$level>${escapeHtml(subService.title)}</h$level>")
-        subService.shortDescription?.takeIf { it.isNotBlank() }?.let { append("<p>${escapeHtml(it.trim())}</p>") }
+        subService.shortDescription?.let { append(paragraphsHtml(it)) }
         append(paragraphsHtml(subService.description))
         subService.extraInfo?.let { append(paragraphsHtml(it)) }
         subService.subServices.orEmpty().forEach { append(subServiceHtml(it, headingLevel + 1)) }
