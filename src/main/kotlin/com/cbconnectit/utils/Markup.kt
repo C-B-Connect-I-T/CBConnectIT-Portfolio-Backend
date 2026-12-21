@@ -10,6 +10,7 @@ object Markup {
 
     // A `<br>` in any spelling, with the newline that may sit next to it in the source: together they are one break
     private val htmlLineBreak = Regex("(?:\\r?\\n[ \\t]*)?<br\\s*/?>(?:[ \\t]*\\r?\\n)?", RegexOption.IGNORE_CASE)
+    private val htmlLink = Regex("<a\\s[^>]*>(.*?)</a>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
     private val markdownImage = Regex("!\\[([^\\]]*)]\\([^)]*\\)")
     private val markdownLink = Regex("\\[([^\\]]+)]\\([^)]*\\)")
     private val markdownHeading = Regex("(?m)^\\s{0,3}#{1,6}\\s+")
@@ -46,10 +47,11 @@ object Markup {
     /**
      * Strips the Markdown the admin writes descriptions in (links, images, headings, quotes, bold and code
      * markers) down to readable text. Single `*` and `_` are kept: they show up in ordinary words too.
-     * A stored `<br>` becomes a newline; any other HTML is kept as text, for the caller to escape.
+     * A stored `<br>` becomes a newline and an `<a>` its text; any other HTML is kept, for the caller to escape.
      */
     fun markdownToPlainText(markdown: String): String = markdown
         .replace(htmlLineBreak, "\n")
+        .replace(htmlLink, "$1")
         .replace(markdownImage, "$1")
         .replace(markdownLink, "$1")
         .replace(markdownHeading, "")

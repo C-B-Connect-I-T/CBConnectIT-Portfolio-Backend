@@ -39,6 +39,13 @@ internal class MarkupTest {
     }
 
     @Test
+    fun `markdownToPlainText reduces HTML links to their text`() {
+        val html = "On <a href=\"https://a.com#b\">Compose HTML</a> and <A HREF='https://b.com' target=_blank>Next.js</A>, <abbr>c</abbr>"
+
+        assertEquals("On Compose HTML and Next.js, <abbr>c</abbr>", Markup.markdownToPlainText(html))
+    }
+
+    @Test
     fun `markdownToPlainText keeps single underscores and asterisks inside words`() {
         assertEquals("snake_case and 2*3", Markup.markdownToPlainText("snake_case and 2*3"))
     }

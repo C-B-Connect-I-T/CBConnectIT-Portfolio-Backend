@@ -182,6 +182,18 @@ class SeoControllerTest : BaseControllerTest() {
     }
 
     @Test
+    fun `a service page shows only the text of HTML links and escapes what is inside them`() {
+        every { serviceDao.getServices() } returns listOf(
+            givenAService(name = "App Development")
+                .copy(description = "Built on <a href=\"https://a.com\">Compose</a> and <a href=\"x\"><script>alert(1)</script></a>.")
+        )
+
+        val html = runBlocking { controller.getServicePage("app-development") }.html
+
+        assertTrue(html.contains("<p>Built on Compose and &lt;script&gt;alert(1)&lt;/script&gt;.</p>"))
+    }
+
+    @Test
     fun `a sub-service has no page of its own`() {
         val subService = givenAService(name = "Kotlin Multiplatform")
         every { serviceDao.getServices() } returns listOf(givenAService(name = "App Development", subService = subService))
