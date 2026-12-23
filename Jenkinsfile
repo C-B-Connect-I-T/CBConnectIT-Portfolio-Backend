@@ -1,5 +1,15 @@
+// Runs in a Multibranch Pipeline job: Jenkins finds the branches and tags on GitHub, checks out the
+// code, and says which one it is building.
 pipeline {
     agent any
+
+    options {
+        // Two builds at once would fight over the same container, and are heavy for the server
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+        timeout(time: 40, unit: 'MINUTES')
+        timestamps()
+    }
 
     environment {
         PROJECT_NAME = "portfolio-backend"
@@ -7,40 +17,28 @@ pipeline {
     }
 
     stages {
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
-
         stage('Determine Environment') {
             steps {
                 script {
-                    def tag = sh(script: "git describe --exact-match --tags HEAD || echo ''", returnStdout: true).trim()
-                    def branch = env.GIT_BRANCH?.replaceFirst(/^origin\//, '') ?: 'main'
+                    def environment
+                    def version
 
-                    echo "Branch: ${branch}"
-                    echo "Tag: ${tag}"
-
-                    def environment = 'develop'
-                    def version = 'latest'
-
-                    if (tag) {
-                        if (tag ==~ /^staging-v\d+\.\d+\.\d+$/) {
+                    if (env.TAG_NAME) {
+                        if (env.TAG_NAME ==~ /^staging-v\d+\.\d+\.\d+$/) {
                             environment = 'staging'
-                            version = tag.replaceFirst(/^staging-v/, '')
-                        } else if (tag ==~ /^v\d+\.\d+\.\d+$/) {
+                            version = env.TAG_NAME.replaceFirst(/^staging-v/, '')
+                        } else if (env.TAG_NAME ==~ /^v\d+\.\d+\.\d+$/) {
                             environment = 'production'
-                            version = tag.replaceFirst(/^v/, '')
+                            version = env.TAG_NAME.replaceFirst(/^v/, '')
                         } else {
-                            error("Unknown tag format: ${tag}")
+                            error("Unknown tag format: ${env.TAG_NAME}. Use a tag such as staging-v1.0.0 or v1.0.0")
                         }
-                    } else if (branch == 'main' || branch == 'master') {
+                    } else if (env.BRANCH_NAME == 'main') {
                         environment = 'develop'
                         version = 'latest'
                     } else {
-                        echo "Skipping build: Not a relevant branch or tag"
-                        currentBuild.result = 'SUCCESS'
+                        // The stages below only run when ENVIRONMENT is set
+                        echo "Nothing to deploy for ${env.BRANCH_NAME}"
                         return
                     }
 
@@ -61,6 +59,7 @@ pipeline {
         }
 
         stage('Run Unit Tests') {
+            when { expression { env.ENVIRONMENT } }
             steps {
                 script {
                     sh './gradlew test --no-daemon --stacktrace'
@@ -74,6 +73,7 @@ pipeline {
         }
 
         stage('Run Detekt Analysis') {
+            when { expression { env.ENVIRONMENT } }
             steps {
                 script {
                     sh './gradlew detekt --no-daemon'
@@ -89,6 +89,7 @@ pipeline {
         }
 
         stage('Build Docker Image') {
+            when { expression { env.ENVIRONMENT } }
             steps {
                 script {
                     // Now build the image with that file present
@@ -100,53 +101,32 @@ pipeline {
             }
         }
 
-        stage('Stop Old Container') {
-            steps {
-                script {
-                    sh """
-                        docker stop ${CONTAINER_NAME} || true
-                        docker rm ${CONTAINER_NAME} || true
-                    """
-                }
-            }
-        }
-
         stage('Deploy Container') {
+            when { expression { env.ENVIRONMENT } }
             steps {
-                script {
-                    def envFileCredentialId = "env-file-${ENVIRONMENT}"
-
-                    withCredentials([file(credentialsId: envFileCredentialId, variable: 'ENV_FILE')]) {
-                        sh """
-                            # Create upload directory if it doesn't exist
-                            mkdir -p /opt/docker-data/applications/${PROJECT_NAME}/${ENVIRONMENT}/uploads
-
-                            docker run -d \\
-                              --env-file \$ENV_FILE \\
-                              --name ${CONTAINER_NAME} \\
-                              --network ${DOCKER_NETWORK} \\
-                              -p 127.0.0.1:${EXPOSED_PORT}:8080 \\
-                              -v /opt/docker-data/applications/${PROJECT_NAME}/${ENVIRONMENT}/uploads:/uploads \\
-                              --restart unless-stopped \\
-                              --memory="768m" \\
-                              --memory-reservation="384m" \\
-                              --cpus="0.5" \\
-                              ${PROJECT_NAME}-${ENVIRONMENT}:${VERSION}
-                        """
+                // Starts the new version, waits until it answers, and puts the previous version back when it doesn't
+                withCredentials([file(credentialsId: "env-file-${ENVIRONMENT}", variable: 'ENV_FILE')]) {
+                    withEnv([
+                        "IMAGE=${PROJECT_NAME}-${ENVIRONMENT}:${VERSION}",
+                        "UPLOADS_DIR=/opt/docker-data/applications/${PROJECT_NAME}/${ENVIRONMENT}/uploads",
+                    ]) {
+                        sh './ci/deploy.sh'
                     }
                 }
             }
         }
 
         stage('Cleanup Old Images') {
+            when { expression { env.ENVIRONMENT } }
             steps {
                 script {
-                    // Keep only the last 3 images per environment
+                    // Keep only the last 3 versions per environment
                     sh """
-                        docker images ${PROJECT_NAME}-${ENVIRONMENT} --format '{{.ID}} {{.CreatedAt}}' | \\
-                        sort -k2 -r | \\
+                        docker images ${PROJECT_NAME}-${ENVIRONMENT} --format '{{.CreatedAt}}|{{.Repository}}:{{.Tag}}' | \\
+                        grep -v -e ':latest\$' -e '<none>' | \\
+                        sort -r | \\
                         tail -n +4 | \\
-                        awk '{print \$1}' | \\
+                        cut -d'|' -f2 | \\
                         xargs -r docker rmi || true
                     """
                     // Rebuilds and build steps leave images without a name. Remove the unused ones
@@ -159,13 +139,14 @@ pipeline {
 
     post {
         success {
-            echo "✓ Deployment successful for ${PROJECT_NAME}-${ENVIRONMENT}:${VERSION}"
-            echo "Access at: http://localhost:${EXPOSED_PORT}"
+            script {
+                if (env.ENVIRONMENT) {
+                    echo "✓ Deployment successful: ${PROJECT_NAME}-${ENVIRONMENT}:${VERSION}"
+                }
+            }
         }
         failure {
-            echo "✗ Deployment failed for ${PROJECT_NAME}-${ENVIRONMENT}:${VERSION}"
-            // TODO: Implement rollback logic
-            // sh "docker start ${CONTAINER_NAME}-previous || true"
+            echo "✗ Failed: ${env.TAG_NAME ?: env.BRANCH_NAME}"
         }
         always {
             // Clean workspace

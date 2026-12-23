@@ -196,8 +196,18 @@ server and runs it with the environment's env file and a mounted `uploads/` volu
 | staging | https://stag.cb-connect-it.com | Tag `staging-vX.Y.Z` | 2026 |
 | production | https://cb-connect-it.com | Tag `vX.Y.Z` | 2027 |
 
+Any other branch builds nothing. An unknown tag fails the build.
+
+`ci/deploy.sh` does the deploy. It keeps the previous container until the new one answers on `/api/v1/tags` (which
+reads from the database). When it doesn't answer, the script puts the previous version back and the build fails.
+
 Flyway migrates the database on startup, so a release with a migration changes the schema as soon as it
-starts.
+starts, and **putting the previous version back does not undo that**. Write migrations the version before can live
+with: add a column first, and drop the old one in a later release.
+
+When a migration fails, the previous version keeps running, but Flyway remembers the failure: even a fixed version
+won't start before you undo what the migration did halfway and delete its row (`success = 0`) from
+`flyway_schema_history` in that environment's database.
 
 ## Security-critical areas
 
