@@ -125,7 +125,7 @@ pipeline {
                               --env-file \$ENV_FILE \\
                               --name ${CONTAINER_NAME} \\
                               --network ${DOCKER_NETWORK} \\
-                              -p ${EXPOSED_PORT}:8080 \\
+                              -p 127.0.0.1:${EXPOSED_PORT}:8080 \\
                               -v /opt/docker-data/applications/${PROJECT_NAME}/${ENVIRONMENT}/uploads:/uploads \\
                               --restart unless-stopped \\
                               --memory="768m" \\
