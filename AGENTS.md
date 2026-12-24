@@ -196,7 +196,8 @@ server and runs it with the environment's env file and a mounted `uploads/` volu
 | staging | https://stag.cb-connect-it.com | Tag `staging-vX.Y.Z` | 2026 |
 | production | https://cb-connect-it.com | Tag `vX.Y.Z` | 2027 |
 
-Any other branch builds nothing. An unknown tag fails the build.
+Any other branch builds nothing. An unknown tag fails the build. Jenkins doesn't run the tests or Detekt as separate
+steps: GitHub does, on every pull request.
 
 `ci/deploy.sh` does the deploy. It keeps the previous container until the new one answers on `/api/v1/tags` (which
 reads from the database). When it doesn't answer, the script puts the previous version back and the build fails.
