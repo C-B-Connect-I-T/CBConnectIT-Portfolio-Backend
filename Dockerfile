@@ -14,7 +14,7 @@ COPY --from=cache /home/gradle/cache_home /root/.gradle
 WORKDIR /usr/src/app
 COPY . /home/gradle/src
 WORKDIR /home/gradle/src
-# Build the fat JAR without running tests (Jenkins already ran them before building this image)
+# Build the fat JAR without running tests (GitHub runs them on every pull request)
 RUN ./gradlew build -x test --no-daemon
 
 # Stage 3: Create the Runtime Image

@@ -58,41 +58,10 @@ pipeline {
             }
         }
 
-        stage('Run Unit Tests') {
-            when { expression { env.ENVIRONMENT } }
-            steps {
-                script {
-                    sh './gradlew test --no-daemon --stacktrace'
-                }
-            }
-            post {
-                always {
-                    junit '**/build/test-results/test/*.xml'
-                }
-            }
-        }
-
-        stage('Run Detekt Analysis') {
-            when { expression { env.ENVIRONMENT } }
-            steps {
-                script {
-                    sh './gradlew detekt --no-daemon'
-                }
-            }
-            post {
-                always {
-                    recordIssues(
-                        tools: [detekt(pattern: '**/build/reports/detekt/detekt.xml')]
-                    )
-                }
-            }
-        }
-
         stage('Build Docker Image') {
             when { expression { env.ENVIRONMENT } }
             steps {
                 script {
-                    // Now build the image with that file present
                     sh "docker build -t ${PROJECT_NAME}-${ENVIRONMENT}:${VERSION} ."
 
                     // Tag as latest for the environment
